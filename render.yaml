@@ -10,7 +10,7 @@ services:
     healthCheckPath: /api/v1/health
     envVars:
       - key: PYTHON_VERSION
-        value: 3.12.10
+        value: 3.11.10
       - key: ENVIRONMENT
         value: production
       - key: AUTO_CREATE_TABLES
