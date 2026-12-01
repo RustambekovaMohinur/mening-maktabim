@@ -48,9 +48,9 @@ export default function SafetyPage() {
   const [sosAlerts, setSosAlerts] = useState<SOSAlert[]>([]);
 
   // GPS Check-in state
-  const [latInput, setLatInput] = useState("41.311100");
-  const [lonInput, setLonInput] = useState("69.240580");
-  const [accuracyInput, setAccuracyInput] = useState("8");
+  const [latInput, setLatInput] = useState("");
+  const [lonInput, setLonInput] = useState("");
+  const [accuracyInput, setAccuracyInput] = useState("");
   const [checkInNote, setCheckInNote] = useState("");
   const [geoLoading, setGeoLoading] = useState(false);
   const [checkingIn, setCheckingIn] = useState(false);
@@ -359,27 +359,7 @@ export default function SafetyPage() {
                     className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-50 px-3 py-2 text-xs font-bold text-indigo-700 hover:bg-indigo-100"
                   >
                     <Navigation className="h-3.5 w-3.5" />
-                    {geoLoading ? "Aniqlanmoqda..." : "Joriy GPS ni olish"}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setLatInput("41.311100");
-                      setLonInput("69.240580");
-                    }}
-                    className="rounded-xl bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-700 hover:bg-emerald-100"
-                  >
-                    51-maktab ichida
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setLatInput("41.325000");
-                      setLonInput("69.260000");
-                    }}
-                    className="rounded-xl bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700 hover:bg-rose-100"
-                  >
-                    Hududdan tashqarida
+                    {geoLoading ? "Aniqlanmoqda..." : "Joriy GPS joylashuvni olish"}
                   </button>
                 </div>
 

@@ -23,9 +23,12 @@ from app.models.enums import UserRole
 from app.models.gamification import StarWallet, StudentProgress
 from app.models.user_school import ClassEnrollment, ParentStudentLink, School, User
 from app.schemas.auth import (
+    BootstrapSchoolRequest,
+    BootstrapStatusResponse,
     LoginRequest,
     LogoutRequest,
     MeResponse,
+    PublicSchoolOption,
     RefreshTokenRequest,
     RegisterRequest,
     TokenResponse,
@@ -33,6 +36,101 @@ from app.schemas.auth import (
 )
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
+
+
+@router.get("/bootstrap-status", response_model=BootstrapStatusResponse)
+async def get_bootstrap_status(
+    db: AsyncSession = Depends(get_db),
+) -> BootstrapStatusResponse:
+    """Check whether initial school + director setup is required and list active schools."""
+    schools = list(
+        (
+            await db.execute(
+                select(School).where(School.is_active.is_(True)).order_by(School.id.asc())
+            )
+        )
+        .scalars()
+        .all()
+    )
+    has_director = (
+        await db.execute(select(User.id).where(User.role == UserRole.DIRECTOR).limit(1))
+    ).scalar_one_or_none() is not None
+
+    return BootstrapStatusResponse(
+        needs_bootstrap=(len(schools) == 0 or not has_director),
+        schools=[PublicSchoolOption.model_validate(s) for s in schools],
+    )
+
+
+@router.post(
+    "/bootstrap",
+    response_model=TokenResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+@limiter.limit("10/hour")
+async def bootstrap_first_school(
+    request: Request,
+    payload: BootstrapSchoolRequest,
+    db: AsyncSession = Depends(get_db),
+) -> TokenResponse:
+    """Create the first real school and director account on a clean database."""
+    existing_school = (await db.execute(select(School.id).limit(1))).scalar_one_or_none()
+    existing_director = (
+        await db.execute(select(User.id).where(User.role == UserRole.DIRECTOR).limit(1))
+    ).scalar_one_or_none()
+
+    if existing_school is not None and existing_director is not None:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Tizimda maktab va direktor allaqachon yaratilgan. Oddiy kirishdan foydalaning.",
+        )
+
+    existing_email = (
+        await db.execute(select(User.id).where(User.email == payload.director_email.lower()))
+    ).scalar_one_or_none()
+    if existing_email is not None:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Ushbu elektron pochta allaqachon band.",
+        )
+
+    school = School(
+        name=payload.school_name.strip(),
+        code=payload.school_code.strip().upper(),
+        region=payload.region.strip(),
+        district=payload.district.strip(),
+        address=payload.address.strip(),
+        phone=payload.school_phone.strip() if payload.school_phone else None,
+        latitude=payload.latitude,
+        longitude=payload.longitude,
+        geofence_radius_meters=payload.geofence_radius_meters,
+        is_active=True,
+    )
+    db.add(school)
+    await db.flush()
+
+    director = User(
+        school_id=school.id,
+        email=payload.director_email.lower(),
+        phone=payload.director_phone.strip() if payload.director_phone else None,
+        full_name=payload.director_full_name.strip(),
+        hashed_password=hash_password(payload.director_password),
+        role=UserRole.DIRECTOR,
+        is_active=True,
+    )
+    db.add(director)
+    await db.commit()
+    await db.refresh(director)
+
+    access_token, _, _ = create_access_token(director)
+    refresh_token, _, _ = create_refresh_token(director)
+
+    return TokenResponse(
+        access_token=access_token,
+        refresh_token=refresh_token,
+        expires_in_minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES,
+        user=UserResponse.model_validate(director),
+    )
 
 
 @router.post(

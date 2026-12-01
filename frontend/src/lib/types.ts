@@ -50,6 +50,17 @@ export interface TokenResponse {
   user: User;
 }
 
+export interface PublicSchoolOption {
+  id: number;
+  name: string;
+  code: string;
+}
+
+export interface BootstrapStatusResponse {
+  needs_bootstrap: boolean;
+  schools: PublicSchoolOption[];
+}
+
 export interface School {
   id: number;
   name: string;

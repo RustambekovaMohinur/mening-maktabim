@@ -28,7 +28,23 @@ interface RegisterInput {
   full_name: string;
   role: UserRole;
   phone?: string;
-  school_id?: number;
+  school_id?: number | null;
+}
+
+interface BootstrapSchoolInput {
+  school_name: string;
+  school_code: string;
+  region?: string;
+  district?: string;
+  address: string;
+  school_phone?: string;
+  latitude?: number;
+  longitude?: number;
+  geofence_radius_meters?: number;
+  director_full_name: string;
+  director_email: string;
+  director_password: string;
+  director_phone?: string;
 }
 
 interface AuthContextValue {
@@ -37,6 +53,7 @@ interface AuthContextValue {
   loading: boolean;
   login: (email: string, password: string) => Promise<MeResponse>;
   register: (payload: RegisterInput) => Promise<MeResponse>;
+  bootstrapSchool: (payload: BootstrapSchoolInput) => Promise<MeResponse>;
   logout: () => Promise<void>;
   refreshUser: () => Promise<MeResponse | null>;
   refreshProgress: () => Promise<void>;
@@ -134,8 +151,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           full_name: payload.full_name.trim(),
           role: payload.role,
           phone: payload.phone?.trim() || undefined,
-          school_id: payload.school_id ?? 1,
+          school_id: payload.school_id ?? undefined,
         },
+        skipAuth: true,
+      });
+      saveStoredTokens(data.access_token, data.refresh_token);
+      const me = await apiRequest<MeResponse>("/api/v1/auth/me");
+      setUser(me);
+      await loadProgressForUser(me);
+      return me;
+    },
+    [loadProgressForUser]
+  );
+
+  const bootstrapSchool = useCallback(
+    async (payload: BootstrapSchoolInput): Promise<MeResponse> => {
+      const data = await apiRequest<TokenResponse>("/api/v1/auth/bootstrap", {
+        method: "POST",
+        body: payload,
         skipAuth: true,
       });
       saveStoredTokens(data.access_token, data.refresh_token);
@@ -172,6 +205,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         loading,
         login,
         register,
+        bootstrapSchool,
         logout,
         refreshUser,
         refreshProgress,

@@ -146,7 +146,7 @@ export function PortalShell({ children }: { children: React.ReactNode }) {
             <div className="min-w-0">
               <p className="truncate text-xs font-bold text-slate-900">{user.full_name}</p>
               <p className="truncate text-[11px] text-slate-500">
-                {user.school_name || "51-sonli maktab"}
+                {user.school_name || "Mening Maktabim"}
               </p>
             </div>
           </div>

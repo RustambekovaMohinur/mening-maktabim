@@ -13,11 +13,6 @@ echo.
 
 if not exist "%BACKEND_DIR%\.venv\Scripts\python.exe" goto :NO_VENV
 
-echo [0/3] Baza ulanishi va boshlang'ich ma'lumotlar tekshirilmoqda...
-pushd "%BACKEND_DIR%"
-"%BACKEND_DIR%\.venv\Scripts\python.exe" seed.py
-popd
-
 :START_SERVERS
 echo [1/3] Backend serveri ishga tushirilmoqda - http://127.0.0.1:8000
 start "Mening Maktabim Backend" /D "%BACKEND_DIR%" cmd /k .venv\Scripts\uvicorn.exe app.main:app --reload --host 127.0.0.1 --port 8000

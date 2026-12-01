@@ -173,7 +173,7 @@ export default function DashboardPage() {
               Assalomu alaykum, {user.full_name}!
             </h1>
             <p className="mt-1.5 max-w-2xl text-sm text-indigo-100/90">
-              {user.school_name || "51-sonli maktab"} · Bugun {DAY_NAMES_UZ[todayDow]} kungi darslar,
+              {user.school_name || "Mening Maktabim"} · Bugun {DAY_NAMES_UZ[todayDow]} kungi darslar,
               baholar, yulduzchalar va xavfsizlik holatini bir joyda kuzating.
             </p>
           </div>
