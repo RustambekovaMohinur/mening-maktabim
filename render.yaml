@@ -1,0 +1,49 @@
+services:
+  - type: web
+    name: mening-maktabim-api
+    runtime: python
+    rootDir: backend
+    plan: free
+    region: ohio
+    buildCommand: pip install -r requirements.txt
+    startCommand: python seed.py && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.10
+      - key: ENVIRONMENT
+        value: production
+      - key: AUTO_CREATE_TABLES
+        value: "true"
+      - key: DATABASE_URL
+        sync: false
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ALGORITHM
+        value: HS256
+      - key: ACCESS_TOKEN_EXPIRE_MINUTES
+        value: "60"
+      - key: REFRESH_TOKEN_EXPIRE_DAYS
+        value: "14"
+      - key: AI_PROVIDER
+        value: auto
+      - key: AI_ALLOW_DETERMINISTIC_FALLBACK
+        value: "true"
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: CORS_ORIGINS
+        value: '["http://localhost:3000","http://127.0.0.1:3000"]'
+      - key: CORS_ORIGIN_REGEX
+        value: '^https://.*\.vercel\.app$'
+      - key: SCHOOL_DEFAULT_LAT
+        value: "41.311081"
+      - key: SCHOOL_DEFAULT_LON
+        value: "69.240562"
+      - key: SCHOOL_RADIUS_METERS
+        value: "150.0"
+      - key: SCHOOL_TIMEZONE
+        value: Asia/Tashkent
